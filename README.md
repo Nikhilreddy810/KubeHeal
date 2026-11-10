@@ -132,3 +132,20 @@ kubectl apply -f chaos-tests/oom-killed-pod.yaml
 # Observe KubeHeal logs and dashboard
 # KubeHeal will capture Exit Code 137, halt blind restarts, and generate an RCA report.
 ```
+
+---
+
+## 👨‍💻 Author
+
+**Nikhil Reddy Levaku**
+* 🌐 **Portfolio:** [portfolio-virid-omega-5v2432jbg2.vercel.app](https://portfolio-virid-omega-5v2432jbg2.vercel.app/)
+* 💼 **LinkedIn:** [Nikhil Reddy Levaku](https://www.linkedin.com/in/nikhilreddylevaku/)
+* 💻 **GitHub:** [@Nikhilreddy810](https://github.com/Nikhilreddy810)
+* 📧 **Email:** [levakunikhilreddy8@gmail.com](mailto:levakunikhilreddy8@gmail.com)
+
+---
+
+<p align="center">
+  <i>Engineered with Python 3.12, Kubernetes Client API, Helm 3, Argo CD, and FastAPI</i>
+</p>
+
