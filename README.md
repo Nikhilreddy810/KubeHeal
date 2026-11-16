@@ -13,6 +13,8 @@
 
 ## 🌟 Key Architecture & Capabilities
 
+![KubeHeal Autonomous SRE Operator Architecture](architecture_card.jpg)
+
 ```
               KUBERNETES CLUSTER (EKS / Minikube)
     ┌────────────────────────────────────────────────────────┐
