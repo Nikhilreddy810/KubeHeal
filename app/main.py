@@ -65,9 +65,9 @@ def get_dashboard(request: Request):
     )
 
     return templates.TemplateResponse(
-        "dashboard.html",
-        {
-            "request": request,
+        request=request,
+        name="dashboard.html",
+        context={
             "telemetry": telemetry,
             "incidents": triage_engine.incidents
         }
