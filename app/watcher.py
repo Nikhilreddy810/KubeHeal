@@ -6,6 +6,15 @@ from app.triage_engine import TriageEngine
 
 logger = logging.getLogger("KubeHeal-Watcher")
 
+IGNORED_NAMESPACES = {
+    "kube-system",
+    "kube-public",
+    "kube-node-lease",
+    "argocd",
+    "kubernetes-dashboard",
+}
+
+
 class KubeWatcher:
     def __init__(self, core_api, triage_engine: TriageEngine):
         self.core_api = core_api
@@ -41,8 +50,9 @@ class KubeWatcher:
                 time.sleep(5)
 
     def _inspect_pod(self, pod):
-        # Ignore pods in kube-system unless explicitly desired
         ns = pod.metadata.namespace
+        if ns in IGNORED_NAMESPACES:
+            return
         name = pod.metadata.name
 
         # Look at container statuses
@@ -60,10 +70,14 @@ class KubeWatcher:
                 if reason in ["CrashLoopBackOff", "ImagePullBackOff", "CreateContainerConfigError"]:
                     failure_reason = reason
 
-            # Case 2: Terminated with OOM or Error
-            if cs.last_state and cs.last_state.terminated:
-                term_reason = cs.last_state.terminated.reason
-                term_code = cs.last_state.terminated.exit_code
+            # Case 2: Terminated with OOM or Error (covers both restartPolicy: Never and Always)
+            terminated = (
+                (cs.state.terminated if cs.state and cs.state.terminated else None)
+                or (cs.last_state.terminated if cs.last_state and cs.last_state.terminated else None)
+            )
+            if terminated:
+                term_reason = terminated.reason
+                term_code = terminated.exit_code
                 if term_reason == "OOMKilled" or term_code == 137:
                     failure_reason = "OOMKilled"
                     exit_code = 137

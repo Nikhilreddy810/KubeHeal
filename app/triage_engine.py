@@ -25,12 +25,12 @@ class TriageEngine:
         previous_logs = self._fetch_logs(namespace, pod_name, container_name)
 
         # Step 2: Intelligent Triage Bifurcation
-        # If exit code is 137 (OOMKilled) or app thrown Exception or excessive restarts -> Do NOT blind-restart
+        # If exit code is 137 (OOMKilled), app threw an Exception/Traceback, or excessive restarts -> Do NOT blind-restart
         is_oom = exit_code == 137 or "OOMKilled" in failure_reason
-        is_severe_code_bug = "Exception" in previous_logs or "Error" in failure_reason
-        is_flapping = restart_count > 3
+        has_exception = "Exception" in previous_logs or "Traceback" in previous_logs
+        is_flapping_error = ("Error" in failure_reason or "CrashLoopBackOff" in failure_reason) and restart_count > 3
 
-        if is_oom or (is_severe_code_bug and is_flapping):
+        if is_oom or has_exception or is_flapping_error:
             triage_tier = "COMPLEX_CODE_BUG"
             action_taken = "BLOCKED_LOOP_ESCALATED"
             rca_md = self._generate_rca_report(
